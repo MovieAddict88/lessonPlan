@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lesson Plan Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .input-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .preview-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        h2 {
+            color: #2980b9;
+            margin-top: 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+            display: inline-block;
+            margin-right: 10px;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+        }
+        
+        .btn-generate {
+            background: #2ecc71;
+        }
+        
+        .btn-generate:hover {
+            background: #27ae60;
+        }
+        
+        .btn-save {
+            background: #e74c3c;
+        }
+        
+        .btn-save:hover {
+            background: #c0392b;
+        }
+        
+        .button-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        #lessonPlanPreview {
+            background: white;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            min-height: 500px;
+        }
+        
+        .lesson-plan-page {
+            padding: 30px;
+            background: white;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .lesson-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        .university-name {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        
+        .lesson-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        
+        .section-title {
+            font-weight: bold;
+            font-size: 16px;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .procedure-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        
+        .procedure-table th, .procedure-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            vertical-align: top;
+        }
+        
+        .procedure-table th {
+            background-color: #f8f9fa;
+            text-align: center;
+        }
+        
+        .evaluation-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        
+        .evaluation-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+        
+        .page-break {
+            page-break-after: always;
+        }
+        
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #lessonPlanPreview, #lessonPlanPreview * {
+                visibility: visible;
+            }
+            #lessonPlanPreview {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Lesson Plan Generator</h1>
+    
+    <div class="container">
+        <div class="input-section">
+            <h2>Lesson Details</h2>
+            
+            <div class="form-group">
+                <label for="gradeLevel">Grade Level:</label>
+                <select id="gradeLevel">
+                    <option value="Grade 1">Grade 1</option>
+                    <option value="Grade 2">Grade 2</option>
+                    <option value="Grade 3">Grade 3</option>
+                    <option value="Grade 4">Grade 4</option>
+                    <option value="Grade 5">Grade 5</option>
+                    <option value="Grade 6">Grade 6</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="subject">Subject:</label>
+                <input type="text" id="subject" value="English">
+            </div>
+            
+            <div class="form-group">
+                <label for="topic">Topic:</label>
+                <input type="text" id="topic" value="Verb- Action Word">
+            </div>
+            
+            <div class="form-group">
+                <label for="objectives">Objectives (separate with commas):</label>
+                <textarea id="objectives">Define and identify what is verb, Understand the use of verb, Create an outcome that depicts their knowledge about verbs (e.g. song or poem)</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="references">References (separate with commas):</label>
+                <textarea id="references">https://www.google.com.ph/search?q=my+busy+day+poem, https://www.google.com/search?q=verb+action+words</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="materials">Materials (separate with commas):</label>
+                <textarea id="materials">Writing materials, Poem entitled "My Busy Day", 5 different colors of construction papers, PowerPoint Presentation</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="teachers">Prepared by (separate with commas):</label>
+                <textarea id="teachers">Macauyag, Tasmina, Tagarda, Donna, Tagaylo, Mary Joy, Torrejos, Ronald, Tupaz, Ma. Beatriz Verona T.</textarea>
+            </div>
+        </div>
+        
+        <div class="preview-section">
+            <h2>Lesson Plan Preview</h2>
+            <div id="lessonPlanPreview">
+                <p>Fill out the form and click "Generate Lesson Plan" to see the preview.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="button-container">
+        <button class="btn btn-generate" onclick="generateLessonPlan()">Generate Lesson Plan</button>
+        <button class="btn btn-save" onclick="saveAsPDF()">Save as PDF</button>
+    </div>
+
+    <script>
+        function generateLessonPlan() {
+            // Get form values
+            const gradeLevel = document.getElementById('gradeLevel').value;
+            const subject = document.getElementById('subject').value;
+            const topic = document.getElementById('topic').value;
+            const objectives = document.getElementById('objectives').value.split(',').map(obj => obj.trim());
+            const references = document.getElementById('references').value.split(',').map(ref => ref.trim());
+            const materials = document.getElementById('materials').value.split(',').mat.map(mat => mat.trim());
+            const teachers = document.getElementById('teachers').value.split(',').map(teacher => teacher.trim());
+            
+            // Generate the lesson plan HTML
+            const lessonPlanHTML = `
+                <div class="lesson-plan-page">
+                    <div class="lesson-header">
+                        <div class="university-name">Capitol University</div>
+                        <div>Corrales Extension, Cagayan de Oro City</div>
+                        <div>College of Education</div>
+                        <div>Center of Development for Teacher Education</div>
+                        
+                        <div class="lesson-title">A Detailed Lesson Plan in ${subject}</div>
+                    </div>
+                    
+                    <div class="section-title">I. Objectives:</div>
+                    <div>At the end of the lesson, 85% of the pupils should be able to:</div>
+                    <ol type="A">
+                        ${objectives.map(obj => `<li>${obj}</li>`).join('')}
+                    </ol>
+                    
+                    <div class="section-title">II. Subject Matter</div>
+                    <div><strong>A. Topic:</strong> ${topic}</div>
+                    <div><strong>B. Reference/s:</strong></div>
+                    <ul>
+                        ${references.map(ref => `<li>${ref}</li>`).join('')}
+                    </ul>
+                    <div><strong>C. Materials:</strong></div>
+                    <ul>
+                        ${materials.map(mat => `<li>${mat}</li>`).join('')}
+                    </ul>
+                </div>
+                
+                <div class="lesson-plan-page">
+                    <div class="section-title">III. Procedure</div>
+                    <table class="procedure-table">
+                        <tr>
+                            <th style="width: 50%;">Teacher's Activity</th>
+                            <th style="width: 50%;">Pupil's Activity</th>
+                        </tr>
+                        <tr>
+                            <td>
+                                <strong>A. Preliminaries</strong><br><br>
+                                "Good Morning Class…"<br><br>
+                                "Let us pray first. May I ask the classroom president to lead the opening prayer?"<br><br>
+                                "Thank you Mr. /Ms. President."<br><br>
+                                "Before you take your seats, kindly check if there are pieces of paper or plastic under your chairs, pick it up and arrange your respective chairs properly."<br><br>
+                                (Checking of attendance)<br><br>
+                                "Now, let us check the attendance, row leaders, do we have absentees today? Row 1.<br>
+                                Row 2.<br>
+                                Row 3.<br>
+                                Row 4."
+                            </td>
+                            <td>
+                                <br><br>
+                                "Good Morning, Teacher."<br><br>
+                                "Everybody stand up and let us pray." "In the name of the Father, the Son, the Holy Spirit … (Pupil's Prayer)"<br><br>
+                                (Students pick up the pieces of paper or plastic and they arrange their chairs).<br><br>
+                                <br><br>
+                                "I'm glad to report that everybody is present in our row."<br><br>
+                                "I'm glad to report that everybody is present in our row."<br><br>
+                                "I'm glad to report that everybody is present in our row."<br><br>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div class="lesson-plan-page">
+                    <div class="section-title">IV. Evaluation</div>
+                    <div><strong>Instruction:</strong> Complete the sentence using the verbs inside the box.</div>
+                    <br>
+                    <table class="evaluation-table">
+                        <tr>
+                            <td style="text-align: center; background-color: #f8f9fa;"><strong>Bake play smile watch teach<br>
+                            Sing write read eat dance</strong></td>
+                        </tr>
+                    </table>
+                    <br>
+                    <ol>
+                        <li>We all have to ______ and say cheese for the picture.</li>
+                        <li>I am going to help Bea ______ a cake.</li>
+                        <li>Mary Joy ______ a letter for her mother.</li>
+                        <li>My brother and I ______ a movie right now.</li>
+                        <li>Our teacher ______ us on how to do the activity.</li>
+                        <li>I ______ dinner with my best friend's family last night.</li>
+                        <li>My father wants me to ______ his favorite song.</li>
+                        <li>She ______ gracefully.</li>
+                        <li>My little brother ______ toys with his friends.</li>
+                        <li>I ______ a good book every night.</li>
+                    </ol>
+                    
+                    <div class="section-title">V. Assignment:</div>
+                    <div>In your notebook, write 10 action words that you perform every day.</div>
+                    
+                    <br><br>
+                    <div><strong>Prepared by:</strong></div>
+                    <div>${teachers.join('<br>')}</div>
+                </div>
+            `;
+            
+            // Display the generated lesson plan
+            document.getElementById('lessonPlanPreview').innerHTML = lessonPlanHTML;
+        }
+        
+        function saveAsPDF() {
+            // Check if jsPDF is available
+            if (typeof window.jspdf !== 'undefined') {
+                const { jsPDF } = window.jspdf;
+                
+                // Get the lesson plan element
+                const element = document.getElementById('lessonPlanPreview');
+                
+                // Use html2canvas to capture the content
+                html2canvas(element, {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false
+                }).then(canvas => {
+                    // Create a new jsPDF instance
+                    const pdf = new jsPDF('p', 'mm', 'a4');
+                    
+                    // Calculate the number of pages needed
+                    const imgData = canvas.toDataURL('image/png');
+                    const imgWidth = 210; // A4 width in mm
+                    const pageHeight = 297; // A4 height in mm
+                    const imgHeight = canvas.height * imgWidth / canvas.width;
+                    let heightLeft = imgHeight;
+                    let position = 0;
+                    
+                    // Add the first page
+                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                    heightLeft -= pageHeight;
+                    
+                    // Add additional pages if needed
+                    while (heightLeft >= 0) {
+                        position = heightLeft - imgHeight;
+                        pdf.addPage();
+                        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                        heightLeft -= pageHeight;
+                    }
+                    
+                    // Save the PDF
+                    pdf.save('lesson-plan.pdf');
+                });
+            } else {
+                alert("PDF generation library not loaded. Please try again.");
+            }
+        }
+        
+        // Generate a sample lesson plan on page load
+        window.onload = generateLessonPlan;
+    </script>
+</body>
+</html>
